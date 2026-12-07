@@ -165,18 +165,8 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   background: linear-gradient(to bottom, rgba(22, 8, 18, 0.92) 55%, rgba(22, 8, 18, 0));
 }
-.progression { grid-column: 2; }
 .btn-musique { grid-column: 3; justify-self: end; }
 
-.progression { display: flex; gap: 0.55rem; align-items: center; }
-.point {
-  width: 8px; height: 8px;
-  border-radius: 999px;
-  background: rgba(251, 238, 230, 0.22);
-  transition: all 0.5s ease;
-}
-.point.fait  { background: var(--rose-vif); }
-.point.actif { width: 24px; background: var(--or); box-shadow: 0 0 10px rgba(224, 184, 114, 0.6); }
 
 /* Bouton musique : une note ♪, barrée quand la musique est coupée */
 .btn-musique {
@@ -410,15 +400,18 @@ h1 {
   cursor: pointer;
   touch-action: manipulation;
   filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 26px rgba(242, 182, 191, 0.22));
-  animation: entree 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.5s backwards, flotte 4.5s ease-in-out 2.1s infinite;
+  animation: entree 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.5s backwards, danse 6s ease-in-out 2s infinite;
 }
 @keyframes entree {
   from { opacity: 0; transform: translateY(70px) rotate(-5deg) scale(0.88); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes flotte {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-8px) rotate(-0.6deg); }
+@keyframes danse {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20%      { transform: translate(7px, -11px) rotate(2.6deg); }
+  45%      { transform: translate(0, -4px) rotate(0deg); }
+  70%      { transform: translate(-7px, -12px) rotate(-2.6deg); }
+}
 }
 
 .enveloppe svg { display: block; }
@@ -439,6 +432,60 @@ h1 {
     linear-gradient(#fffaf1, #f6e8d4);
 }
 .papier-coeur { font-size: 1.1rem; color: var(--rose-vif); opacity: 0.8; }
+
+/* Reflet qui glisse sur le papier */
+.enveloppe::after {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: 3;
+  border-radius: 10px;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.38) 50%, transparent 62%);
+  background-size: 280% 100%;
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%, 100% 0, 0 0);
+  opacity: 0.8;
+  pointer-events: none;
+  animation: reflet-papier 5.5s ease-in-out 2.5s infinite;
+}
+@keyframes reflet-papier { 0% { background-position: 140% 0; } 55%, 100% { background-position: -40% 0; } }
+
+/* Timbre en forme de cœur, en haut à droite du devant */
+.timbre {
+  position: absolute;
+  right: 6.5%; top: 33%;
+  z-index: 3;
+  width: 12.5%;
+  aspect-ratio: 3 / 4;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff6ea;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2.5px #fff6ea, 0 2px 6px rgba(0, 0, 0, 0.25);
+  outline: 2px dotted rgba(184, 105, 125, 0.7);
+  outline-offset: 1px;
+  transform: rotate(6deg);
+  color: var(--bordeaux);
+  font-size: clamp(0.9rem, 4.2vw, 1.2rem);
+}
+.timbre span { animation: bat 2.2s ease-in-out infinite; }
+@keyframes bat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.18); } }
+
+/* Cœurs qui montent autour de l'enveloppe */
+.coeurs-env { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.coeurs-env i {
+  position: absolute;
+  left: var(--x); top: 68%;
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--rose-vif);
+  text-shadow: 0 0 8px rgba(242, 166, 180, 0.8);
+  opacity: 0;
+  animation: monte-coeur var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes monte-coeur {
+  0%   { opacity: 0;    transform: translate(0, 0) scale(0.5); }
+  15%  { opacity: 0.9; }
+  50%  { transform: translate(12px, -90px) scale(1); }
+  100% { opacity: 0;    transform: translate(-10px, -190px) scale(0.8); }
+}
 
 /* Nom écrit à la main sur le devant */
 .nom {
@@ -517,9 +564,10 @@ h1 {
 @keyframes pulse-texte { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* ----- Ouverture : sceau, rabat, lettre qui monte ----- */
-.scene-enveloppe.ouvre .enveloppe { animation: none; cursor: default; }
+.scene-enveloppe.ouvre .enveloppe { animation-play-state: paused; cursor: default; }
 .scene-enveloppe.ouvre .indice,
-.scene-enveloppe.ouvre .nom       { opacity: 0; animation: none; transition: opacity 0.4s; }
+.scene-enveloppe.ouvre .nom,
+.scene-enveloppe.ouvre .timbre   { opacity: 0; animation: none; transition: opacity 0.4s; }
 .scene-enveloppe.ouvre .sceau     { animation: sceau-pop 0.8s ease forwards; }
 .scene-enveloppe.ouvre .halo      { animation: halo-fort 3s ease-out forwards; }
 .scene-enveloppe.ouvre .rabat     { animation: rabat-ouvre 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards; }
@@ -590,7 +638,8 @@ h1 {
 
 .scene-enveloppe.ouverte .enveloppe,
 .scene-enveloppe.ouverte .halo,
-.scene-enveloppe.ouverte .etincelles { display: none; }
+.scene-enveloppe.ouverte .etincelles,
+.scene-enveloppe.ouverte .coeurs-env { display: none; }
 .scene-enveloppe.ouverte .lettre {
   display: block;
   animation: apparition-lettre 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -605,7 +654,7 @@ h1 {
 }
 
 /* ---------- 9. ÉCRAN 3 : PHOTOS ---------- */
-.galerie { width: 100%; display: flex; justify-content: center; }
+.galerie { width: 100%; display: flex; justify-content: center; margin-top: 1rem; }
 
 .photo {
   display: none;
@@ -618,18 +667,52 @@ h1 {
 }
 .photo.actif {
   display: block;
-  animation: photo-entre 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: photo-entre 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, photo-danse 6s ease-in-out 0.9s infinite;
+}
+.photo.actif.sortie { animation: photo-sort 0.45s ease-in forwards; }
+
+/* Petit ruban adhésif rose et cœur doré sur le cadre */
+.photo { position: relative; }
+.photo::before {
+  content: "";
+  position: absolute;
+  top: -11px; left: 50%;
+  width: 74px; height: 22px;
+  margin-left: -37px;
+  background: rgba(242, 182, 191, 0.72);
+  transform: rotate(-3deg);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.photo::after {
+  content: "\2665\FE0E";
+  position: absolute;
+  right: -8px; bottom: -12px;
+  font-size: 1.5rem;
+  color: var(--or);
+  text-shadow: 0 0 10px rgba(224, 184, 114, 0.8);
 }
 @keyframes photo-entre {
-  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 26px)) scale(0.965); }
+  from { opacity: 0; transform: translateY(48px) rotate(calc(var(--dir, 1) * 7deg)) scale(0.88); }
+  60%  { opacity: 1; transform: translateY(-9px) rotate(calc(var(--dir, 1) * -2deg)) scale(1.02); }
   to   { opacity: 1; transform: none; }
+}
+@keyframes photo-sort {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-60px) rotate(8deg) scale(0.9); }
+}
+@keyframes photo-danse {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-9px) rotate(1.8deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-9px) rotate(-1.8deg); }
 }
 
 .photo img {
   display: block;
   width: auto; height: auto;           /* proportions respectées */
   max-width: 100%;
-  max-height: 50dvh;
+  max-height: 46dvh;
   margin: 0 auto;
   border-radius: 3px;
 }
@@ -641,8 +724,15 @@ h1 {
 }
 .legende:empty { display: none; }
 
-.controle-galerie { display: flex; align-items: center; gap: 1.2rem; }
-.compteur { min-width: 4rem; font-style: italic; color: var(--rose-poudre); }
+.indice-photo {
+  margin-top: 1.4rem;
+  font-family: var(--police-manuscrite);
+  font-size: 1.5rem;
+  color: var(--or-clair);
+  text-align: center;
+  animation: pulse-texte 2.6s ease-in-out 1.5s infinite both;
+}
+#ecran-3 { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- 10. ÉCRAN 4 : MESSAGES ---------- */
 .messages { width: 100%; min-height: 12rem; display: flex; align-items: center; justify-content: center; }
@@ -873,8 +963,7 @@ window.addEventListener("DOMContentLoaded",function(){
     tempo: 60,                     // battements par minute (plus petit = plus lent)
     nbCoeurs: 14,                  // petits cœurs qui flottent
     nbPetales: 7,                  // pétales qui tombent
-    nbEtoiles: 28,                 // étoiles qui scintillent
-    retourPhotos: false            // false : les photos défilent dans un seul sens (découverte unique)
+    nbEtoiles: 28                  // étoiles qui scintillent
   };
 
   const $ = function (id) { return document.getElementById(id); };
@@ -1184,8 +1273,6 @@ window.addEventListener("DOMContentLoaded",function(){
      2. ÉLÉMENTS DE LA PAGE
      ========================================================== */
   const ecrans      = Array.from(document.querySelectorAll('.ecran'));
-  const points      = Array.from(document.querySelectorAll('.point'));
-  const progression = $('progression');
   const btnMusique  = $('btn-musique');
   const toast       = $('toast');
   const ciel        = $('ciel');
@@ -1200,9 +1287,7 @@ window.addEventListener("DOMContentLoaded",function(){
   // Écran 3 : photos
   const galerie       = $('galerie');
   const photos        = Array.from(document.querySelectorAll('.photo'));
-  const btnPhotoPrec  = $('photo-prec');
-  const btnPhotoSuiv  = $('photo-suiv');
-  const compteurPhoto = $('photo-compteur');
+  const indicePhoto   = $('indice-photo');
   const btnFinPhotos  = $('btn-fin-photos');
 
   // Écran 4 : messages
@@ -1226,6 +1311,8 @@ window.addEventListener("DOMContentLoaded",function(){
   let indexPhoto   = 0;
   let indexMessage = 0;
   let verrou       = false;
+  let verrouPhoto  = false;
+  let entreePhotos = 0;
   let historiqueOk = false;
   let musiqueProposee = false;
   let minuterieTransition = null;
@@ -1352,13 +1439,6 @@ window.addEventListener("DOMContentLoaded",function(){
     indexEcran = n;
 
     ecrans.forEach(function (ecran, i) { ecran.classList.toggle('actif', i === n); });
-    points.forEach(function (point, i) {
-      point.classList.toggle('actif', i === n);
-      point.classList.toggle('fait', i < n);
-    });
-    if (progression) {
-      progression.setAttribute('aria-label', 'Progression : écran ' + (n + 1) + ' sur ' + ecrans.length);
-    }
     ecrans[n].scrollTop = 0;
 
     if (n === 2) afficherPhoto(indexPhoto);
@@ -1478,37 +1558,38 @@ window.addEventListener("DOMContentLoaded",function(){
   }
 
   /* ==========================================================
-     8. ÉCRAN 3 : LES PHOTOS
+     8. ÉCRAN 3 : LES PHOTOS (on touche l'écran pour passer à la suivante)
      ========================================================== */
   function afficherPhoto(n) {
     if (photos.length === 0) return;
-    const cible = Math.max(0, Math.min(n, photos.length - 1));
-    if (galerie) galerie.style.setProperty('--dir', cible >= indexPhoto ? 1 : -1);
-    indexPhoto = cible;
-
-    photos.forEach(function (photo, i) { photo.classList.toggle('actif', i === indexPhoto); });
-    if (compteurPhoto) compteurPhoto.textContent = (indexPhoto + 1) + ' / ' + photos.length;
-    if (btnPhotoPrec && REGLAGES.retourPhotos) btnPhotoPrec.style.visibility = (indexPhoto === 0) ? 'hidden' : 'visible';
-    if (btnPhotoSuiv) btnPhotoSuiv.style.visibility = (indexPhoto === photos.length - 1) ? 'hidden' : 'visible';
-    if (indexPhoto === photos.length - 1 && btnFinPhotos) btnFinPhotos.hidden = false;
+    indexPhoto = Math.max(0, Math.min(n, photos.length - 1));
+    entreePhotos = Date.now();                                        // ignore les touches trop rapides
+    photos.forEach(function (photo, i) {
+      photo.classList.remove('sortie');
+      photo.classList.toggle('actif', i === indexPhoto);
+    });
+    const derniere = (indexPhoto === photos.length - 1);
+    if (btnFinPhotos) btnFinPhotos.hidden = !derniere;
+    if (indicePhoto) indicePhoto.hidden = derniere;
   }
 
-  if (!REGLAGES.retourPhotos && btnPhotoPrec) btnPhotoPrec.hidden = true;
-  if (btnPhotoPrec) btnPhotoPrec.addEventListener('click', function () { if (REGLAGES.retourPhotos) afficherPhoto(indexPhoto - 1); });
-  if (btnPhotoSuiv) btnPhotoSuiv.addEventListener('click', function () { afficherPhoto(indexPhoto + 1); });
+  function photoSuivante() {
+    if (indexEcran !== 2 || verrouPhoto || Date.now() - entreePhotos < 1200) return;
+    if (indexPhoto >= photos.length - 1) { naviguerVers(3); return; }
+    verrouPhoto = true;
+    photos[indexPhoto].classList.add('sortie');                       // la photo s'envole doucement
+    setTimeout(function () {
+      if (galerie) galerie.style.setProperty('--dir', 1);
+      afficherPhoto(indexPhoto + 1);
+      verrouPhoto = false;
+    }, reduit ? 0 : 430);
+  }
 
-  // Glisser du doigt : gauche = suivante, droite = précédente
-  if (galerie) {
-    let departX = null;
-    galerie.addEventListener('touchstart', function (e) { departX = e.changedTouches[0].clientX; }, { passive: true });
-    galerie.addEventListener('touchend', function (e) {
-      if (departX === null) return;
-      const diff = e.changedTouches[0].clientX - departX;
-      departX = null;
-      if (Math.abs(diff) < 50) return;
-      if (diff < 0) afficherPhoto(indexPhoto + 1);
-      else if (REGLAGES.retourPhotos) afficherPhoto(indexPhoto - 1);
-    }, { passive: true });
+  if (ecrans[2]) {
+    ecrans[2].addEventListener('click', function (evenement) {
+      if (evenement.target.closest('button')) return;                 // « Continuer » garde son rôle
+      photoSuivante();
+    });
   }
 
   // Les photos sont préchargées pour ne jamais faire attendre ni disparaître
@@ -1637,14 +1718,9 @@ window.addEventListener("DOMContentLoaded",function(){
   <div class="decor" id="decor" aria-hidden="true"></div>
 
   <!-- ============================================================
-       BARRE DU HAUT : Retour + progression + musique
+       BARRE DU HAUT : bouton musique
        ============================================================ -->
   <header class="barre-haut">
-    <div class="progression" id="progression" role="img" aria-label="Progression : écran 1 sur 6">
-      <span class="point"></span><span class="point"></span><span class="point"></span>
-      <span class="point"></span><span class="point"></span><span class="point"></span>
-    </div>
-
     <button type="button" class="btn-musique" id="btn-musique" aria-pressed="false" aria-label="Activer la musique">♪</button>
   </header>
 
@@ -1686,6 +1762,13 @@ window.addEventListener("DOMContentLoaded",function(){
             <i style="--x:95%;--y:72%;--d:1.4s;--s:3px"></i>
           </div>
 
+          <!-- Petits cœurs qui montent doucement autour de l'enveloppe -->
+          <div class="coeurs-env" aria-hidden="true">
+            <i style="--x:12%;--d:0s;--t:6s">&#9829;&#xFE0E;</i><i style="--x:26%;--d:1.8s;--t:7s">&#9829;&#xFE0E;</i>
+            <i style="--x:42%;--d:3.2s;--t:6.4s">&#9829;&#xFE0E;</i><i style="--x:58%;--d:.9s;--t:7.4s">&#9829;&#xFE0E;</i>
+            <i style="--x:74%;--d:2.6s;--t:6.2s">&#9829;&#xFE0E;</i><i style="--x:88%;--d:4s;--t:6.8s">&#9829;&#xFE0E;</i>
+          </div>
+
           <!-- L'enveloppe : on la touche pour l'ouvrir -->
           <div class="enveloppe" id="enveloppe" role="button" tabindex="0" aria-expanded="false" aria-label="Ouvrir l'enveloppe">
             <svg class="fond" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
@@ -1704,7 +1787,17 @@ window.addEventListener("DOMContentLoaded",function(){
               <path d="M0 240 L160 110 L320 240 Z" fill="url(#gB)"/>
               <path d="M0 240 L160 110 L320 240" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/>
               <path d="M0 0 L170 128 M320 0 L150 128" fill="none" stroke="rgba(122,31,53,.14)" stroke-width="1"/>
+              <!-- Couture dorée, étoiles et petits points autour du nom -->
+              <rect x="9" y="9" width="302" height="222" rx="7" fill="none" stroke="rgba(224,184,114,.9)" stroke-width="1.3" stroke-dasharray="4 5"/>
+              <g fill="#e0b872">
+                <path transform="translate(58 204)" d="M0-6 L1.7-1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7-1.7Z"/>
+                <path transform="translate(262 204)" d="M0-6 L1.7-1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7-1.7Z"/>
+                <path transform="translate(34 186)" d="M0-3.5 L1-1 L3.5 0 L1 1 L0 3.5 L-1 1 L-3.5 0 L-1-1Z" opacity=".85"/>
+                <path transform="translate(286 186)" d="M0-3.5 L1-1 L3.5 0 L1 1 L0 3.5 L-1 1 L-3.5 0 L-1-1Z" opacity=".85"/>
+                <circle cx="80" cy="222" r="1.6"/><circle cx="240" cy="222" r="1.6"/><circle cx="160" cy="226" r="1.6" opacity=".8"/>
+              </g>
             </svg>
+            <div class="timbre" aria-hidden="true"><span>&#9829;&#xFE0E;</span></div>
             <div class="nom" aria-hidden="true">Pour Amandine</div>
             <div class="rabat" aria-hidden="true">
               <svg class="ext" viewBox="0 0 320 132" preserveAspectRatio="none">
@@ -1765,11 +1858,7 @@ window.addEventListener("DOMContentLoaded",function(){
           <!-- 5e photo plus tard : copie un bloc <figure> avec data-photo="5" et souvenir-5.jpg -->
         </div>
 
-        <div class="controle-galerie reveal" style="--d:.5s">
-          <button type="button" class="btn btn-rond" id="photo-prec" aria-label="Photo précédente">‹</button>
-          <span class="compteur" id="photo-compteur" aria-live="polite">1 / 4</span>
-          <button type="button" class="btn btn-rond" id="photo-suiv" aria-label="Photo suivante">›</button>
-        </div>
+        <p class="indice-photo reveal" style="--d:.8s" id="indice-photo">Touche l'écran pour la suite ✦</p>
 
         <button type="button" class="btn btn-principal" data-action="suivant" id="btn-fin-photos" hidden>Continuer</button>
       </div>
