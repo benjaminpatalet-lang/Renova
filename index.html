@@ -630,19 +630,6 @@ h1 {
   from { transform: rotate(-1.4deg) translateY(0); }
   to   { transform: rotate(1.6deg)  translateY(0.9px); }
 }
-.indice-lettre {
-  position: fixed;
-  left: 0; right: 0;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  z-index: 6;
-  text-align: center;
-  font-family: var(--police-manuscrite);
-  font-size: 1.3rem;
-  color: var(--or-clair);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  animation: pulse-texte 2.6s ease-in-out infinite both;
-}
 @keyframes lettre-surprise {            /* la lettre jaillit de la lumière, se déplie, rebondit et se pose */
   0%   { opacity: 0; transform: perspective(1000px) translateY(-60px) rotateX(-85deg) rotateZ(-7deg) scale(0.3);
          filter: brightness(1.7) blur(8px); box-shadow: 0 0 0 0 rgba(255, 226, 160, 0); }
@@ -1676,12 +1663,6 @@ window.addEventListener("DOMContentLoaded",function(){
     stylo.style.opacity = '1';
     stylo.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px) rotate(38deg)';
 
-    const indice = $('indice-lettre');
-    setTimeout(function () { if (indice && ecriture && !ecriture.fini) indice.hidden = false; }, 7000);
-    art.addEventListener('click', function sauter() {            // un toucher : tout apparaît d'un coup
-      art.removeEventListener('click', sauter);
-      terminerEcriture(true);
-    });
     ecriture.minuteur = setTimeout(prochaineLettre, 900);
 
     function prochaineLettre() {
@@ -1724,7 +1705,6 @@ window.addEventListener("DOMContentLoaded",function(){
       stylo.style.opacity = '0';
     }
     setTimeout(function () { if (stylo.parentNode) stylo.parentNode.removeChild(stylo); }, 1200);
-    const indice = $('indice-lettre'); if (indice) indice.hidden = true;
     setTimeout(finLettre, instantane ? 150 : 500);
   }
 
@@ -1993,7 +1973,6 @@ window.addEventListener("DOMContentLoaded",function(){
             <p>Garde simplement ceci : tu comptes énormément pour moi, aujourd'hui, et pour toute la suite de notre histoire.</p>
             <p class="fin">Avec tout mon cœur,<br>Ton Renova</p>
           </article>
-          <p class="indice-lettre" id="indice-lettre" hidden>Touche la lettre pour la lire d'un coup</p>
         </div>
 
         <button type="button" class="btn btn-principal" data-action="suivant" id="btn-fin-lettre" hidden>Continuer</button>
