@@ -624,10 +624,14 @@ h1 {
 .photo {
   display: none;
   margin: 0;
-  padding: 0.65rem 0.65rem 0.5rem;
-  background: var(--creme);
-  border-radius: 6px;
-  box-shadow: var(--ombre), 0 0 34px rgba(255, 190, 110, 0.22);
+  padding: 0.8rem 0.8rem 0.65rem;
+  /* Cadre en velours bordeaux, liseré doré : assorti au fond rouge et à l'enveloppe */
+  background:
+    linear-gradient(115deg, transparent 35%, rgba(255, 220, 160, 0.10) 50%, transparent 65%),
+    linear-gradient(150deg, #7d1522 0%, #52101a 55%, #3a0b12 100%);
+  border: 1.5px solid rgba(224, 184, 114, 0.9);
+  border-radius: 12px;
+  box-shadow: var(--ombre), 0 0 0 4px rgba(224, 184, 114, 0.14), 0 0 44px rgba(255, 170, 80, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.35);
   max-width: 100%;
 }
 .photo.actif {
@@ -670,7 +674,7 @@ h1 {
   top: -11px; left: 50%;
   width: 74px; height: 22px;
   margin-left: -37px;
-  background: rgba(242, 182, 191, 0.72);
+  background: linear-gradient(135deg, rgba(243, 217, 164, 0.9), rgba(212, 156, 78, 0.85));
   transform: rotate(-3deg);
   border-radius: 2px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -701,7 +705,7 @@ h1 {
 }
 }
 
-.zone-img { overflow: hidden; border-radius: 3px; }
+.zone-img { overflow: hidden; border-radius: 5px; box-shadow: 0 0 0 1.5px rgba(243, 217, 164, 0.85), 0 3px 10px rgba(0, 0, 0, 0.4); }
 .zone-img img { transform-origin: var(--o, 50% 50%); animation: photo-zoom 8s ease-in-out infinite; }
 @keyframes photo-zoom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 
@@ -717,7 +721,7 @@ h1 {
   margin-top: 0.5rem;
   font-family: var(--police-manuscrite);
   font-size: 1.3rem;
-  color: var(--bordeaux);
+  color: var(--or-clair);
 }
 .legende:empty { display: none; }
 
