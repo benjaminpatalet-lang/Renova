@@ -33,6 +33,7 @@
   --or-clair:    #f3d9a4;
   --texte:       #fbeee6;
   --encre:       #4a2a31;      /* texte sur papier crème */
+  --encre-stylo: #1b2550;      /* encre du stylo : noir bleuté, comme un stylo à bille */
 
   --police-texte:      'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --police-manuscrite: 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
@@ -568,9 +569,10 @@ h1 {
   width: 100%;
   padding: 1.6rem 1.4rem;
   background: var(--creme);
-  color: var(--encre);
+  color: var(--encre-stylo);
   border: 1px solid var(--or);
   border-radius: 6px;
+  position: relative;
   box-shadow: var(--ombre), 0 0 30px rgba(224, 184, 114, 0.18);
   text-align: left;
   font-family: var(--police-lettre);
@@ -584,7 +586,7 @@ h1 {
   font-size: 1.7rem;
   line-height: 1.25;
   text-align: right;
-  color: var(--bordeaux);
+  color: var(--encre-stylo);
 }
 
 .scene-enveloppe.ouverte .enveloppe,
@@ -596,13 +598,50 @@ h1 {
   transform-origin: 50% 0;
   animation: lettre-surprise 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.scene-enveloppe.ouverte .lettre p {
-  animation: encre 1.1s ease backwards;
-  animation-delay: min(calc(1.1s + var(--i, 0) * 0.6s), 4.5s);
+
+/* ---------- Écriture au stylo : chaque lettre apparaît sous la pointe ---------- */
+.mw { white-space: nowrap; }                                  /* un mot ne se coupe jamais */
+.lettre.ecriture .c { opacity: 0; }
+.lettre.ecriture .c.ecrit { opacity: 1; animation: encre-fraiche 0.9s ease-out backwards; }
+.lettre.ecriture .c.ecrit.sec { animation: none; }
+@keyframes encre-fraiche {                                     /* l'encre fraîche est plus claire, puis sèche */
+  0%   { opacity: 0; color: #3f5ae0; text-shadow: 0 0 6px rgba(63, 90, 224, 0.8); }
+  12%  { opacity: 1; }
+  100% { text-shadow: 0 0 0 rgba(78, 107, 255, 0); }
 }
-@keyframes encre {                      /* les mots se révèlent comme de l'encre qui sèche */
-  from { opacity: 0; filter: blur(7px); transform: translateY(10px) scale(0.985); }
-  to   { opacity: 1; filter: blur(0);   transform: none; }
+
+/* Stylo à bille : la pointe est au point (0,0) de .stylo, qui suit l'écriture */
+.stylo {
+  position: absolute; left: 0; top: 0;
+  width: 0; height: 0;
+  z-index: 7;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.stylo svg {
+  position: absolute; left: -13px; top: -112px;
+  width: 26px; height: 114px;
+  transform-origin: 13px 112px;
+  filter: drop-shadow(3px 7px 4px rgba(0, 0, 0, 0.32));
+  animation: tremble 0.17s ease-in-out infinite alternate;
+}
+@keyframes tremble {
+  from { transform: rotate(-1.4deg) translateY(0); }
+  to   { transform: rotate(1.6deg)  translateY(0.9px); }
+}
+.indice-lettre {
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 6;
+  text-align: center;
+  font-family: var(--police-manuscrite);
+  font-size: 1.3rem;
+  color: var(--or-clair);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: pulse-texte 2.6s ease-in-out infinite both;
 }
 @keyframes lettre-surprise {            /* la lettre jaillit de la lumière, se déplie, rebondit et se pose */
   0%   { opacity: 0; transform: perspective(1000px) translateY(-60px) rotateX(-85deg) rotateZ(-7deg) scale(0.3);
@@ -1570,16 +1609,143 @@ window.addEventListener("DOMContentLoaded",function(){
     }
   }
 
+  /* ----------------------------------------------------------
+     La lettre s'écrit sous nos yeux, avec un stylo à bille
+     ---------------------------------------------------------- */
+  const STYLO_SVG = '<svg viewBox="0 0 26 114" aria-hidden="true"><defs>' +
+    '<linearGradient id="gBar" x1="0" x2="1"><stop offset="0" stop-color="#c9d4ea" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".98"/><stop offset=".7" stop-color="#e3eaf7" stop-opacity=".95"/><stop offset="1" stop-color="#aebbd6" stop-opacity=".95"/></linearGradient>' +
+    '<linearGradient id="gBleu" x1="0" x2="1"><stop offset="0" stop-color="#14205a"/><stop offset=".4" stop-color="#3550c8"/><stop offset="1" stop-color="#101a48"/></linearGradient>' +
+    '<linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#8d96a8"/><stop offset=".45" stop-color="#f4f6fa"/><stop offset="1" stop-color="#7c8598"/></linearGradient></defs>' +
+    '<rect x="7" y="0" width="12" height="12" rx="3" fill="url(#gBleu)"/>' +
+    '<path d="M7 12H19V84H7Z" fill="url(#gBar)" stroke="rgba(70,85,120,.55)" stroke-width=".8"/>' +
+    '<rect x="12" y="22" width="2.4" height="60" rx="1.2" fill="#2a45c0"/><rect x="12.4" y="22" width=".8" height="60" fill="rgba(255,255,255,.5)"/>' +
+    '<path d="M10 12V84" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>' +
+    '<path d="M7 84H19L15.6 104H10.4Z" fill="url(#gBleu)"/>' +
+    '<path d="M10.4 104H15.6L13.9 112H12.1Z" fill="url(#gMetal)"/><circle cx="13" cy="112" r="1.1" fill="#0b1235"/></svg>';
+
+  let ecriture = null;      // état de l'écriture en cours
+
+  function decouperLettre(art) {
+    if (art.getAttribute('data-decoupe')) return;
+    art.setAttribute('data-decoupe', '1');
+    art.querySelectorAll('p').forEach(function (p) {
+      Array.from(p.childNodes).forEach(function (noeud) {
+        if (noeud.nodeType !== 3) return;                         // les <br> restent tels quels
+        const frag = document.createDocumentFragment();
+        noeud.textContent.split(/(\s+)/).forEach(function (morceau) {
+          if (morceau === '') return;
+          if (/^\s+$/.test(morceau)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const mot = document.createElement('span');
+          mot.className = 'mw';
+          Array.from(morceau).forEach(function (lettre) {
+            const s = document.createElement('span');
+            s.className = 'c';
+            s.textContent = lettre;
+            mot.appendChild(s);
+          });
+          frag.appendChild(mot);
+        });
+        p.replaceChild(frag, noeud);
+      });
+    });
+  }
+
+  function ecrireLettre() {
+    const art = $('lettre');
+    if (!art) { finLettre(); return; }
+    decouperLettre(art);
+    art.classList.add('ecriture');                                // toutes les lettres cachées, d'un coup
+    if (reduit) {
+      art.querySelectorAll('.c').forEach(function (c) { c.classList.add('ecrit', 'sec'); });
+      finLettre(); return;
+    }
+    const lettres = Array.from(art.querySelectorAll('.c'));
+    const stylo = document.createElement('div');
+    stylo.className = 'stylo';
+    stylo.innerHTML = STYLO_SVG;
+    art.appendChild(stylo);
+    const ecran = art.closest('.ecran');
+    ecriture = { art: art, stylo: stylo, lettres: lettres, i: 0, minuteur: null, fini: false, yPrec: null };
+
+    const premier = lettres[0];
+    const x0 = premier.offsetLeft, y0 = premier.offsetTop + premier.offsetHeight * 0.8;
+    stylo.style.transition = 'none';                              // le stylo arrive de la droite, en l'air
+    stylo.style.transform = 'translate(' + (x0 + 90) + 'px,' + (y0 - 90) + 'px) rotate(60deg)';
+    void stylo.offsetWidth;
+    stylo.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease';
+    stylo.style.opacity = '1';
+    stylo.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px) rotate(38deg)';
+
+    const indice = $('indice-lettre');
+    setTimeout(function () { if (indice && ecriture && !ecriture.fini) indice.hidden = false; }, 7000);
+    art.addEventListener('click', function sauter() {            // un toucher : tout apparaît d'un coup
+      art.removeEventListener('click', sauter);
+      terminerEcriture(true);
+    });
+    ecriture.minuteur = setTimeout(prochaineLettre, 900);
+
+    function prochaineLettre() {
+      if (!ecriture || ecriture.fini) return;
+      if (indexEcran !== 1) { terminerEcriture(true); return; }
+      const c = lettres[ecriture.i];
+      if (!c) { terminerEcriture(false); return; }
+      c.classList.add('ecrit');
+      const x = c.offsetLeft + c.offsetWidth, y = c.offsetTop + c.offsetHeight * 0.8;
+      const nouvelleLigne = ecriture.yPrec !== null && Math.abs(y - ecriture.yPrec) > 10;
+      stylo.style.transition = nouvelleLigne ? 'transform 0.2s ease-in-out, opacity 0.5s ease' : 'transform 0.07s linear, opacity 0.5s ease';
+      stylo.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(38deg)';
+      if (nouvelleLigne && ecran) {                               // garde la pointe visible à l'écran
+        const bas = art.getBoundingClientRect().top + y;
+        if (bas > window.innerHeight - 170) ecran.scrollBy({ top: bas - (window.innerHeight - 220), behavior: 'smooth' });
+      }
+      ecriture.yPrec = y;
+      ecriture.i++;
+      const t = c.textContent, suivant = lettres[ecriture.i];
+      let attente = 15 + Math.random() * 9;
+      if (nouvelleLigne) attente += 130;
+      if (/[,;]/.test(t)) attente += 90;
+      else if (/[.!?:]/.test(t)) attente += 220;
+      else if (suivant && suivant.parentNode !== c.parentNode) attente += 22;   // entre deux mots
+      if (suivant && suivant.closest('p') !== c.closest('p')) attente += 380;   // entre deux paragraphes
+      ecriture.minuteur = setTimeout(prochaineLettre, attente);
+    }
+  }
+
+  function terminerEcriture(instantane) {
+    if (!ecriture || ecriture.fini) return;
+    ecriture.fini = true;
+    clearTimeout(ecriture.minuteur);
+    ecriture.lettres.forEach(function (c) { c.classList.add('ecrit'); if (instantane) c.classList.add('sec'); });
+    const stylo = ecriture.stylo;
+    const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(stylo.style.transform);
+    if (m) {                                                      // le stylo se lève et s'éloigne
+      stylo.style.transition = 'transform 0.9s ease-in, opacity 0.7s ease 0.2s';
+      stylo.style.transform = 'translate(' + (parseFloat(m[1]) + 70) + 'px,' + (parseFloat(m[2]) - 90) + 'px) rotate(62deg)';
+      stylo.style.opacity = '0';
+    }
+    setTimeout(function () { if (stylo.parentNode) stylo.parentNode.removeChild(stylo); }, 1200);
+    const indice = $('indice-lettre'); if (indice) indice.hidden = true;
+    setTimeout(finLettre, instantane ? 150 : 500);
+  }
+
+  function finLettre() {
+    if (!btnFinLettre) return;
+    btnFinLettre.hidden = false;
+    if (!reduit) setTimeout(function () { btnFinLettre.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+  }
+
   function ouvrirEnveloppe() {
     if (!sceneEnveloppe || sceneEnveloppe.classList.contains('ouvre')) return;
     sceneEnveloppe.classList.add('ouvre');                 // battement, plongée dans le sceau, flash de lumière
     if (enveloppe) enveloppe.setAttribute('aria-expanded', 'true');
     if (!reduit) eclats();
     setTimeout(function () {
+      const art = $('lettre');
+      if (art) { decouperLettre(art); art.classList.add('ecriture'); }   // page blanche : rien n'est encore écrit
       sceneEnveloppe.classList.add('ouverte');             // la lettre jaillit et se déplie
-      if (btnFinLettre) btnFinLettre.hidden = false;
       jaillir(sceneEnveloppe, '50%', '30%', 22, 0.15, 230);  // gerbe de cœurs et d'étincelles
       rafale();                                              // pluie de cœurs sur tout l'écran
+      setTimeout(ecrireLettre, reduit ? 0 : 1300);           // puis un stylo vient écrire la lettre
     }, reduit ? 0 : 2100);
   }
 
@@ -1827,6 +1993,7 @@ window.addEventListener("DOMContentLoaded",function(){
             <p>Garde simplement ceci : tu comptes énormément pour moi, aujourd'hui, et pour toute la suite de notre histoire.</p>
             <p class="fin">Avec tout mon cœur,<br>Ton Renova</p>
           </article>
+          <p class="indice-lettre" id="indice-lettre" hidden>Touche la lettre pour la lire d'un coup</p>
         </div>
 
         <button type="button" class="btn btn-principal" data-action="suivant" id="btn-fin-lettre" hidden>Continuer</button>
