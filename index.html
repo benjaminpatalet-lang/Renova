@@ -82,6 +82,26 @@ h1, h2, h3, p { margin: 0; }
 .decor  { z-index: 0; }
 .rafale { z-index: 5; }
 
+/* ---------- Fontaine de cœurs et de fleurs : au premier plan, sur toute la page, tout le long ---------- */
+.fontaine { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.piece {
+  position: absolute;
+  left: var(--x); top: 100%;
+  width: var(--s); height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  color: var(--c);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: jaillit var(--t) cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) forwards;
+}
+.piece svg { display: block; width: 100%; height: 100%; }
+@keyframes jaillit {                       /* jaillit du bas, monte en arc, puis retombe doucement en s'effaçant */
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg); }
+  8%   { opacity: 1; }
+  55%  { opacity: 0.95; transform: translate3d(calc(var(--dx) * 0.75), calc(var(--h) * -1), 0) scale(1) rotate(calc(var(--rot) * 0.6)); }
+  100% { opacity: 0;    transform: translate3d(var(--dx), calc(var(--h) * -0.45), 0) scale(0.85) rotate(var(--rot)); }
+}
+
 .ciel::before {
   content: "";
   position: absolute;
@@ -1451,6 +1471,58 @@ window.addEventListener("DOMContentLoaded",function(){
   }
 
   // Cœurs qui montent à l'arrivée sur le final
+  /* ----------------------------------------------------------
+     Fontaine continue : cœurs et fleurs multicolores (rouges, roses...)
+     qui jaillissent au premier plan pendant toutes les étapes
+     ---------------------------------------------------------- */
+  const FORMES_FONTAINE = (function () {
+    const coeur = '<path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
+    function petales(n, rx, ry, cy, decal, extra) {
+      let s = '';
+      for (let i = 0; i < n; i++) s += '<ellipse cx="12" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + (i * 360 / n + decal) + ' 12 12)"' + (extra || '') + '/>';
+      return s;
+    }
+    const fleur5 = '<g fill="currentColor">' + petales(5, 3.6, 4.6, 6.4, 0) + '</g><circle cx="12" cy="12" r="2.3" fill="#ffd166"/>';
+    const rose = '<g fill="currentColor">' + petales(8, 2.8, 4.2, 6.2, 0) + '</g><g fill="#000" fill-opacity=".16">' + petales(8, 2.2, 3, 8.2, 22.5) + '</g><circle cx="12" cy="12" r="1.8" fill="#ffe08a"/>';
+    const tulipe = '<g fill="currentColor">' + petales(6, 3, 5, 6, 0) + '</g><circle cx="12" cy="12" r="2.6" fill="#fff3c4"/>';
+    function svg(corps) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + corps + '</svg>'; }
+    return [svg(coeur), svg(coeur), svg(coeur), svg(fleur5), svg(rose), svg(tulipe), svg(rose)];
+  })();
+  const COULEURS_FONTAINE = ['#e63946', '#ff2d55', '#d90429', '#ff4d6d', '#ff758f', '#ff8fab', '#ffb3c6', '#f72585', '#c9184a', '#ff5d8f', '#ff7f50', '#ffd166'];
+
+  function fontaineContinue() {
+    if (reduit) return;
+    const couche = document.createElement('div');
+    couche.className = 'fontaine';
+    couche.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(couche);
+
+    function salve() {
+      if (document.hidden) return;
+      const l = window.innerWidth, h = window.innerHeight;
+      const x0 = aleat(0.06, 0.94) * l;
+      const nb = faible ? 5 : 8;
+      for (let i = 0; i < nb; i++) {
+        const p = document.createElement('span');
+        p.className = 'piece';
+        p.innerHTML = FORMES_FONTAINE[Math.floor(Math.random() * FORMES_FONTAINE.length)];
+        const duree = aleat(3.4, 5.4), retard = i * 0.05;
+        p.style.setProperty('--x', (x0 + aleat(-14, 14)) + 'px');
+        p.style.setProperty('--s', aleat(18, 38) + 'px');
+        p.style.setProperty('--c', COULEURS_FONTAINE[Math.floor(Math.random() * COULEURS_FONTAINE.length)]);
+        p.style.setProperty('--dx', aleat(-0.34, 0.34) * l + 'px');
+        p.style.setProperty('--h', aleat(0.38, 0.82) * h + 'px');
+        p.style.setProperty('--rot', aleat(-70, 70) + 'deg');
+        p.style.setProperty('--t', duree + 's');
+        p.style.setProperty('--d', retard + 's');
+        couche.appendChild(p);
+        setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, (duree + retard + 0.3) * 1000);
+      }
+    }
+    salve();
+    setInterval(salve, faible ? 1900 : 1500);
+  }
+
   function rafale() {
     if (reduit || !rafaleEl) return;
     rafaleEl.textContent = '';
@@ -1724,7 +1796,6 @@ window.addEventListener("DOMContentLoaded",function(){
       if (art) { decouperLettre(art); art.classList.add('ecriture'); }   // page blanche : rien n'est encore écrit
       sceneEnveloppe.classList.add('ouverte');             // la lettre jaillit et se déplie
       jaillir(sceneEnveloppe, '50%', '30%', 22, 0.15, 230);  // gerbe de cœurs et d'étincelles
-      rafale();                                              // pluie de cœurs sur tout l'écran
       setTimeout(ecrireLettre, reduit ? 0 : 1300);           // puis un stylo vient écrire la lettre
     }, reduit ? 0 : 2100);
   }
@@ -1876,6 +1947,7 @@ window.addEventListener("DOMContentLoaded",function(){
   try { history.replaceState({ ecran: 0 }, ''); history.pushState({ piege: 1 }, ''); historiqueOk = true; } catch (e) { historiqueOk = false; }
 
   creerDecor();
+  fontaineContinue();
   afficherPhoto(0);
   afficherMessage(0);
   afficherEcran(0);
