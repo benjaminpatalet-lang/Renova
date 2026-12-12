@@ -92,14 +92,14 @@ h1, h2, h3, p { margin: 0; }
   color: var(--c);
   opacity: 0;
   will-change: transform, opacity;
-  animation: jaillit var(--t) cubic-bezier(0.25, 0.55, 0.35, 1) var(--d) forwards,
+  animation: jaillit var(--t) linear var(--d) forwards,
              fondu   var(--t) ease-in-out var(--d) forwards;
 }
 .piece svg { display: block; width: 100%; height: 100%; }
 @keyframes jaillit {                       /* monte en arc, puis retombe tout doucement */
   0%   { transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg); }
   55%  { transform: translate3d(calc(var(--dx) * 0.75), calc(var(--h) * -1), 0) scale(1) rotate(calc(var(--rot) * 0.5)); }
-  100% { transform: translate3d(var(--dx), calc(var(--h) * -0.55), 0) scale(0.85) rotate(calc(var(--rot) * 0.8)); }
+  100% { transform: translate3d(var(--dx), calc(var(--h) * -1.6), 0) scale(0.85) rotate(calc(var(--rot) * 0.8)); }
 }
 @keyframes fondu {                         /* arrivée en douceur, puis disparition lente */
   0%   { opacity: 0; }
