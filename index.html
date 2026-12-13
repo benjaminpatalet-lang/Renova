@@ -1590,6 +1590,7 @@ window.addEventListener("DOMContentLoaded",function(){
     // Premier toucher : la musique douce peut démarrer (autorisé car l'utilisateur vient d'appuyer)
     if (indexEcran === 0 && REGLAGES.musiqueAuPremierToucher && !musiqueProposee) {
       musiqueProposee = true;
+            try { const r = document.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen).call(r); } catch (e) {}
       if (Musique.demarrer()) {
         majBoutonMusique();
         annoncer('♪ Musique douce · touche ♪ pour couper');
