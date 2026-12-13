@@ -994,6 +994,25 @@ h1 {
 /* Photo introuvable : cadre discret plutôt qu'une icône cassée */
 .photo.absente img { visibility: hidden; }
 
+/* ---------- Fin de la visite ---------- */
+.fin-visite {
+  position: fixed; inset: 0;
+  z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 48%, #3a0d0d 0%, #160404 70%);
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+.fin-visite.actif { opacity: 1; }
+.fin-visite span {
+  font-size: 4.5rem;
+  color: #e63946;
+  text-shadow: 0 0 28px rgba(255, 90, 110, 0.7);
+  animation: bat-lent 2.6s ease-in-out infinite;
+}
+@keyframes bat-lent { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.18); opacity: 1; } }
+.termine .fontaine, .termine .decor, .termine .ciel { display: none; }
+
 </style>
   <script>
 window.addEventListener("DOMContentLoaded",function(){
@@ -1551,6 +1570,34 @@ window.addEventListener("DOMContentLoaded",function(){
   /* ==========================================================
      5. NAVIGATION GUIDÉE
      ========================================================== */
+  /* ----------------------------------------------------------
+     Fin de la visite : une fois l'écran final entièrement affiché,
+     un seul toucher termine tout (aucune indication à l'écran)
+     ---------------------------------------------------------- */
+  let finArmee = false, finFaite = false;
+  function armerFin() {
+    if (finArmee) return;
+    setTimeout(function () { if (indexEcran === 5) finArmee = true; }, reduit ? 1500 : 8800);   // après la signature
+  }
+  function finDeVisite() {
+    finFaite = true;
+    try { Musique.couper(); } catch (e) {}
+    try { if (voix && !voix.paused) voix.pause(); } catch (e) {}
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    try { window.close(); } catch (e) {}              // ferme l'onglet quand le navigateur l'autorise
+    const voile = document.createElement('div');       // sinon : un écran de nuit apaisé, la visite est finie
+    voile.className = 'fin-visite';
+    voile.innerHTML = '<span aria-hidden="true">&#9829;&#xFE0E;</span>';
+    document.body.appendChild(voile);
+    void voile.offsetWidth;
+    voile.classList.add('actif');
+    document.body.classList.add('termine');
+    majBoutonMusique();
+  }
+  document.addEventListener('click', function () {
+    if (finArmee && !finFaite && indexEcran === 5) finDeVisite();
+  });
+
   function afficherEcran(n) {
     if (n < 0 || n >= ecrans.length) return;
     indexEcran = n;
@@ -1561,7 +1608,7 @@ window.addEventListener("DOMContentLoaded",function(){
     if (n === 2) afficherPhoto(indexPhoto);
     if (n === 3) afficherMessage(indexMessage);
     if (n !== 4 && voix && !voix.paused) voix.pause();   // ta voix s'arrête si on quitte l'écran
-    if (n === 5) { rafale(); } else if (rafaleEl) { rafaleEl.textContent = ''; }
+    if (n === 5) { rafale(); armerFin(); } else if (rafaleEl) { rafaleEl.textContent = ''; }
   }
 
   // Change d'écran avec un petit fondu de sortie
@@ -1590,7 +1637,7 @@ window.addEventListener("DOMContentLoaded",function(){
     // Premier toucher : la musique douce peut démarrer (autorisé car l'utilisateur vient d'appuyer)
     if (indexEcran === 0 && REGLAGES.musiqueAuPremierToucher && !musiqueProposee) {
       musiqueProposee = true;
-            try { const r = document.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen).call(r); } catch (e) {}
+      try { const r = document.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen).call(r); } catch (e) {}   // plein écran
       if (Musique.demarrer()) {
         majBoutonMusique();
         annoncer('♪ Musique douce · touche ♪ pour couper');
